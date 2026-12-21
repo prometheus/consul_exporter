@@ -296,3 +296,21 @@ consul_service_tag{node="{{ .Node }}",service_id="foobar",tag="tag2"} 1
 		})
 	}
 }
+
+func TestNewExporterInvalidFilters(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		kvFilter   string
+		metaFilter string
+	}{
+		{name: "invalid kv filter", kvFilter: "(", metaFilter: ".*"},
+		{name: "invalid meta filter", kvFilter: ".*", metaFilter: "("},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := New(ConsulOpts{URI: "localhost:8500"}, consul_api.QueryOptions{}, "", tc.kvFilter, tc.metaFilter, true, promslog.NewNopLogger())
+			if err == nil {
+				t.Fatal("expected error for invalid filter regex, got nil")
+			}
+		})
+	}
+}
