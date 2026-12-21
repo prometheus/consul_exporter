@@ -189,13 +189,22 @@ func New(opts ConsulOpts, queryOptions consul_api.QueryOptions, kvPrefix, kvFilt
 		requestLimitChan = make(chan struct{}, opts.RequestLimit)
 	}
 
+	kvFilterRegexp, err := regexp.Compile(kvFilter)
+	if err != nil {
+		return nil, fmt.Errorf("invalid kv filter %q: %w", kvFilter, err)
+	}
+	metaFilterRegexp, err := regexp.Compile(metaFilter)
+	if err != nil {
+		return nil, fmt.Errorf("invalid meta filter %q: %w", metaFilter, err)
+	}
+
 	// Init our exporter.
 	return &Exporter{
 		client:           client,
 		queryOptions:     queryOptions,
 		kvPrefix:         kvPrefix,
-		kvFilter:         regexp.MustCompile(kvFilter),
-		metaFilter:       regexp.MustCompile(metaFilter),
+		kvFilter:         kvFilterRegexp,
+		metaFilter:       metaFilterRegexp,
 		healthSummary:    healthSummary,
 		logger:           logger,
 		requestLimitChan: requestLimitChan,
